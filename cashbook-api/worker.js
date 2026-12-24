@@ -301,9 +301,12 @@ export default {
     }
 
     if (!action) {
+      if (env.ASSETS && (request.method === "GET" || request.method === "HEAD")) {
+        return env.ASSETS.fetch(request);
+      }
       return json({ success: true, message: "Yogi & Cashbook System API is running." }, 200, corsHeaders);
     }
-
+    
     let session = null;
     if (!PUBLIC_ACTIONS.has(action)) {
       session = await requireAuth(request, env);
