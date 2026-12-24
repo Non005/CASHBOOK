@@ -5,7 +5,7 @@
  * ========================================================================
  */
 
-const CACHE_NAME = "yogi-app-v3";
+const CACHE_NAME = "yogi-app-v4";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -49,6 +49,11 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(event.request.url);
 
+  // ပြင်ပ CDN ဖိုင်များ (FontAwesome, Tailwind, Google Fonts) ကို Service Worker က ကြားမဖြတ်စေရန်
+  if (url.origin !== self.location.origin) {
+    return;
+  }
+
   // Skip API requests from caching (Workers API)
   if (url.searchParams.has("action") || url.pathname === "/api" || url.pathname.startsWith("/api/")) {
     return;
@@ -58,7 +63,8 @@ self.addEventListener("fetch", event => {
     caches.match(event.request).then(cachedResponse => {
       const fetchPromise = fetch(event.request).then(networkResponse => {
         if (networkResponse && networkResponse.status === 200) {
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, networkResponse.clone()));
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseToCache));
         }
         return networkResponse;
       }).catch(() => cachedResponse);
