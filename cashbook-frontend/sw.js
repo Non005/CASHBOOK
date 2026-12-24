@@ -50,7 +50,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
 
   // Skip API requests from caching (Workers API)
-  if (url.searchParams.has("action") || url.pathname.includes("/api")) {
+  if (url.searchParams.has("action") || url.pathname === "/api" || url.pathname.startsWith("/api/")) {
     return;
   }
 
