@@ -5,7 +5,7 @@
  * ========================================================================
  */
 
-const CACHE_NAME = "yogi-app-v2";
+const CACHE_NAME = "yogi-app-v3";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -43,6 +43,10 @@ self.addEventListener("activate", event => {
 
 // Fetch Event: Network-first for API and HTML, Cache-first for Static Assets
 self.addEventListener("fetch", event => {
+  if (event.request.method !== "GET") {
+    return;
+  }
+
   const url = new URL(event.request.url);
 
   // Skip API requests from caching (Workers API)
